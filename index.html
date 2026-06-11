@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduKarya - Marketplace Karya Siswa</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Configuration for Customs -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981', // Emerald Green
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons for clean UI -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Brand/Logo (Dynamic) -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('beranda')">
+                    <div id="app-logo-container" class="flex items-center space-x-2">
+                        <!-- Default Logo SVG, can be modified by Admin -->
+                        <div class="w-10 h-10 bg-brand-500 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md shadow-brand-100" id="logo-icon">
+                            E
+                        </div>
+                        <span class="text-xl font-bold text-slate-800 tracking-tight" id="logo-text">EduKarya</span>
+                    </div>
+                    <span class="hidden md:inline-block bg-brand-50 text-brand-700 text-xs px-2.5 py-1 rounded-full font-semibold border border-brand-100">Marketplace Sekolah</span>
+                </div>
+
+                <!-- Navigation Tabs (Desktop) -->
+                <nav class="hidden md:flex space-x-1">
+                    <button onclick="switchTab('beranda')" id="nav-beranda" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors text-brand-600 bg-brand-50">Beranda</button>
+                    <button onclick="switchTab('katalog')" id="nav-katalog" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-50">Katalog Karya</button>
+                    <button onclick="switchTab('peran')" id="nav-peran" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-50">Portal Peran</button>
+                    <button onclick="switchTab('lacak')" id="nav-lacak" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-50">Lacak Pesanan</button>
+                    <button onclick="switchTab('admin')" id="nav-admin" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-1">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i> Admin Panel
+                    </button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-100 px-4 py-3 space-y-2">
+            <button onclick="switchTab('beranda'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Beranda</button>
+            <button onclick="switchTab('katalog'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Katalog Karya</button>
+            <button onclick="switchTab('peran'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Portal Peran</button>
+            <button onclick="switchTab('lacak'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Lacak Pesanan</button>
+            <button onclick="switchTab('admin'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 flex items-center gap-2">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i> Admin Panel
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow">
+        
+        <!-- SECTION 1: LANDING/BERANDA -->
+        <section id="section-beranda" class="transition-opacity duration-300">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-brand-600 via-brand-700 to-emerald-800 text-white py-16 px-4 relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                <div class="max-w-7xl mx-auto relative z-10 grid md:grid-cols-2 gap-8 items-center">
+                    <div class="space-y-6 text-center md:text-left">
+                        <span class="bg-white/20 backdrop-blur-md text-white text-xs px-3 py-1.5 rounded-full font-semibold tracking-wider uppercase">Wirausaha Muda Sekolah</span>
+                        <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+                            Apresiasi & Miliki <span class="text-brand-100">Karya Terbaik</span> Siswa Kami!
+                        </h1>
+                        <p class="text-brand-50 text-sm md:text-lg max-w-lg leading-relaxed">
+                            Wadah kolaboratif yang menghubungkan inovasi, kerajinan, seni, dan kreativitas siswa langsung dengan Anda. Dukung masa depan kewirausahaan muda di lingkungan sekolah.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
+                            <button onclick="switchTab('katalog')" class="bg-white text-brand-700 px-6 py-3 rounded-xl font-bold shadow-lg hover:bg-brand-50 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-bag" class="w-5 h-5"></i> Jelajahi Produk
+                            </button>
+                            <button onclick="switchTab('peran')" class="bg-brand-600 text-white border border-brand-500 hover:bg-brand-500 px-6 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="users" class="w-5 h-5"></i> Pilih Peran Anda
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Hero Right Visual -->
+                    <div class="hidden md:flex justify-center">
+                        <div class="relative w-72 h-72 lg:w-96 lg:h-96">
+                            <div class="absolute inset-0 bg-brand-500 rounded-3xl rotate-6 opacity-20"></div>
+                            <div class="absolute inset-0 bg-emerald-400 rounded-3xl -rotate-3 opacity-30"></div>
+                            <div class="absolute inset-0 bg-white rounded-3xl shadow-xl flex flex-col justify-between p-6 text-slate-800">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-brand-100 text-brand-800 text-xs px-2.5 py-1 rounded-md font-semibold">Produk Unggulan Hari Ini</span>
+                                    <span class="text-brand-600 font-bold">★ 4.9</span>
+                                </div>
+                                <div class="my-4">
+                                    <!-- Embedded Placeholder SVG of a crafted bag -->
+                                    <svg class="mx-auto w-32 h-32 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.119-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-lg">Tas Kanvas Lukis Handmade</h4>
+                                    <p class="text-xs text-slate-400">Oleh: Rania (Kelas XII Kriya)</p>
+                                    <div class="flex justify-between items-center mt-3 border-t border-slate-100 pt-2">
+                                        <span class="font-bold text-brand-600 text-base">Rp 85.000</span>
+                                        <button onclick="quickOrder('Tas Kanvas Lukis Handmade', 85000, 'Rania (Kelas XII Kriya)')" class="bg-brand-500 hover:bg-brand-600 text-white p-2 rounded-lg transition-colors">
+                                            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portal Peran Singkat (Quick Access) -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900">Akses Sesuai Peran Anda</h2>
+                    <p class="text-slate-500 mt-2">Dapatkan pengalaman yang disesuaikan untuk memaksimalkan kontribusi serta apresiasi Anda terhadap karya siswa.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <!-- Guru Card -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 mb-4 group-hover:scale-110 transition-transform">
+                                <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-900">Guru & Staff</h3>
+                            <p class="text-slate-500 text-xs mt-2 leading-relaxed">Nilai karya, pantau hasil kreativitas siswa, dan bantu bimbingan pemasaran produk bernilai guna.</p>
+                        </div>
+                        <button onclick="viewRolePortal('guru')" class="mt-6 text-xs font-semibold text-indigo-600 flex items-center gap-1 hover:gap-2 transition-all">Masuk Portal <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+                    </div>
+
+                    <!-- Siswa Card -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 mb-4 group-hover:scale-110 transition-transform">
+                                <i data-lucide="palette" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-900">Siswa Kreatif</h3>
+                            <p class="text-slate-500 text-xs mt-2 leading-relaxed">Pamerkan karyamu ke publik, asah mental kewirausahaan, dan kelola keuntungan hasil kerja kerasmu.</p>
+                        </div>
+                        <button onclick="viewRolePortal('siswa')" class="mt-6 text-xs font-semibold text-amber-600 flex items-center gap-1 hover:gap-2 transition-all">Masuk Portal <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+                    </div>
+
+                    <!-- Orang Tua Card -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center text-rose-600 mb-4 group-hover:scale-110 transition-transform">
+                                <i data-lucide="heart" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-900">Orang Tua Wali</h3>
+                            <p class="text-slate-500 text-xs mt-2 leading-relaxed">Lihat, beli, dan bagikan karya buah hati Anda sebagai bentuk dukungan nyata bagi tumbuh kembang bakatnya.</p>
+                        </div>
+                        <button onclick="viewRolePortal('orangtua')" class="mt-6 text-xs font-semibold text-rose-600 flex items-center gap-1 hover:gap-2 transition-all">Masuk Portal <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+                    </div>
+
+                    <!-- Umum Card -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 mb-4 group-hover:scale-110 transition-transform">
+                                <i data-lucide="globe" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-900">Masyarakat Umum</h3>
+                            <p class="text-slate-500 text-xs mt-2 leading-relaxed">Dapatkan produk lokal orisinal, harga bersaing, langsung dari kreator masa depan bangsa.</p>
+                        </div>
+                        <button onclick="viewRolePortal('umum')" class="mt-6 text-xs font-semibold text-emerald-600 flex items-center gap-1 hover:gap-2 transition-all">Masuk Portal <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Beranda Banner Edukatif -->
+            <div class="bg-slate-100 py-12 px-4 border-y border-slate-200/55">
+                <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="space-y-2 text-center md:text-left">
+                        <h3 class="text-xl font-bold text-slate-800">Menumbuhkan Jiwa Wirausaha Sekolah</h3>
+                        <p class="text-slate-500 text-sm max-w-2xl">Setiap pembelian membantu siswa memahami konsep nyata rantai pasok, manajemen keuangan, kepuasan pelanggan, dan kreasi inovatif.</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="text-center px-4 py-2 bg-white rounded-lg shadow-sm border border-slate-200">
+                            <p class="text-2xl font-extrabold text-brand-600" id="stat-products">12</p>
+                            <p class="text-[10px] text-slate-400 font-semibold uppercase">Total Karya</p>
+                        </div>
+                        <div class="text-center px-4 py-2 bg-white rounded-lg shadow-sm border border-slate-200">
+                            <p class="text-2xl font-extrabold text-brand-600" id="stat-orders">0</p>
+                            <p class="text-[10px] text-slate-400 font-semibold uppercase">Pesanan Sukses</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: KATALOG PRODUK -->
+        <section id="section-katalog" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 transition-opacity duration-300">
+            <!-- Filter & Pencarian Header -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                <!-- Search -->
+                <div class="relative flex-grow max-w-md">
+                    <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5"></i>
+                    <input type="text" id="catalog-search" oninput="filterCatalog()" placeholder="Cari karya siswa (contoh: tas, kue, lukisan)..." class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white text-sm transition-all">
+                </div>
+                <!-- Categories Selector -->
+                <div class="flex flex-wrap gap-2 items-center">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-2 hidden sm:inline">Kategori:</span>
+                    <div class="flex gap-1.5 flex-wrap" id="category-filter-buttons">
+                        <button onclick="setCategoryFilter('Semua')" class="cat-filter-btn px-3.5 py-1.5 text-xs font-medium rounded-lg bg-brand-500 text-white shadow-sm transition-all">Semua</button>
+                        <button onclick="setCategoryFilter('Kerajinan')" class="cat-filter-btn px-3.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Kerajinan</button>
+                        <button onclick="setCategoryFilter('Kuliner')" class="cat-filter-btn px-3.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Kuliner</button>
+                        <button onclick="setCategoryFilter('Seni')" class="cat-filter-btn px-3.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Seni & Desain</button>
+                        <button onclick="setCategoryFilter('Teknologi')" class="cat-filter-btn px-3.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Teknologi & Jasa</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Dynamic cards will be rendered here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-catalog-state" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-100 shadow-sm max-w-lg mx-auto mt-10">
+                <div class="w-16 h-16 bg-slate-50 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="package-open" class="w-8 h-8"></i>
+                </div>
+                <h3 class="font-bold text-lg text-slate-800">Karya tidak ditemukan</h3>
+                <p class="text-slate-400 text-sm mt-1">Coba sesuaikan kata kunci pencarian atau kategori filter Anda.</p>
+                <button onclick="resetCatalogFilters()" class="mt-4 bg-brand-500 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-brand-600 transition-colors">Reset Filter</button>
+            </div>
+        </section>
+
+        <!-- SECTION 3: PORTAL PERAN -->
+        <section id="section-peran" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 transition-opacity duration-300">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <h2 class="text-3xl font-extrabold text-slate-900">Portal Edukasi Peran</h2>
+                <p class="text-slate-500 mt-2">EduKarya melayani seluruh ekosistem sekolah secara sinergis dan terpadu.</p>
+            </div>
+
+            <!-- Interactive Tab buttons for Roles -->
+            <div class="flex justify-center border-b border-slate-200 mb-8 max-w-2xl mx-auto">
+                <button onclick="switchRoleView('guru')" id="btn-view-guru" class="role-tab flex-1 py-3 text-center border-b-2 border-brand-500 text-brand-600 font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="graduation-cap" class="w-4 h-4"></i> Guru
+                </button>
+                <button onclick="switchRoleView('siswa')" id="btn-view-siswa" class="role-tab flex-1 py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium text-sm transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="palette" class="w-4 h-4"></i> Siswa
+                </button>
+                <button onclick="switchRoleView('orangtua')" id="btn-view-orangtua" class="role-tab flex-1 py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium text-sm transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="heart" class="w-4 h-4"></i> Orang Tua
+                </button>
+                <button onclick="switchRoleView('umum')" id="btn-view-umum" class="role-tab flex-1 py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium text-sm transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="globe" class="w-4 h-4"></i> Umum
+                </button>
+            </div>
+
+            <!-- Interactive Content Panels -->
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-10 max-w-4xl mx-auto">
+                
+                <!-- GURU PANEL -->
+                <div id="panel-role-guru" class="role-panel space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="p-3.5 bg-indigo-50 text-indigo-600 rounded-2xl">
+                            <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Untuk Pendidik & Pembimbing</span>
+                            <h3 class="text-2xl font-bold text-slate-900 mt-2">Dukungan Pembelajaran Praktis (Project-Based Learning)</h3>
+                            <p class="text-slate-500 text-sm mt-1 leading-relaxed">EduKarya menjadi fasilitator utama dalam menilai luaran berbasis proyek mata pelajaran, ekstrakurikuler, ataupun program kewirausahaan (seperti P5 dalam Kurikulum Merdeka).</p>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                        <div class="bg-slate-50 p-4 rounded-xl">
+                            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-emerald-500"></i> Pantau Potensi Bisnis</h4>
+                            <p class="text-xs text-slate-500 mt-1">Guru dapat menilai kepatuhan kualitas produk, kemasan, kepuasan deskripsi, serta respons pasar secara empiris.</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl">
+                            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-emerald-500"></i> Alat Evaluasi Autentik</h4>
+                            <p class="text-xs text-slate-500 mt-1">Gunakan platform ini sebagai simulasi portofolio hidup siswa yang dinamis.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SISWA PANEL -->
+                <div id="panel-role-siswa" class="role-panel hidden space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="p-3.5 bg-amber-50 text-amber-600 rounded-2xl">
+                            <i data-lucide="palette" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md">Untuk Calon Wirausahawan Muda</span>
+                            <h3 class="text-2xl font-bold text-slate-900 mt-2">Tunjukkan Bakatmu, Raih Peluangmu!</h3>
+                            <p class="text-slate-500 text-sm mt-1 leading-relaxed">Ayo pasarkan hasil karyamu di sini! Jangan biarkan hasil kreativitas belajarmu hanya menumpuk di laci sekolah. EduKarya melatihmu melakukan presentasi produk secara profesional.</p>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+                        <div class="bg-slate-50 p-4 rounded-xl text-center">
+                            <div class="w-8 h-8 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto mb-2 font-bold text-sm">1</div>
+                            <h4 class="font-semibold text-slate-800 text-xs">Buat Karya Terbaik</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Proses belajar kreatif didampingi Guru.</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl text-center">
+                            <div class="w-8 h-8 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto mb-2 font-bold text-sm">2</div>
+                            <h4 class="font-semibold text-slate-800 text-xs">Hubungi Admin Sekolah</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Serahkan foto, harga & deskripsi untuk diupload.</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl text-center">
+                            <div class="w-8 h-8 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto mb-2 font-bold text-sm">3</div>
+                            <h4 class="font-semibold text-slate-800 text-xs">Proses Pemesanan</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Penuhi pemesanan & raih reputasi terbaik!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ORANG TUA PANEL -->
+                <div id="panel-role-orangtua" class="role-panel hidden space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="p-3.5 bg-rose-50 text-rose-600 rounded-2xl">
+                            <i data-lucide="heart" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md">Untuk Dukungan Keluarga</span>
+                            <h3 class="text-2xl font-bold text-slate-900 mt-2">Dukung dan Apresiasi Karya Buah Hati</h3>
+                            <p class="text-slate-500 text-sm mt-1 leading-relaxed">Orang tua memiliki peran besar dalam memotivasi anak. Melalui katalog digital ini, Anda dapat memantau produk nyata hasil tugas sekolah anak, membeli, dan menyebarkan ke jaringan luar.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-rose-50/50 border border-rose-100 rounded-2xl flex items-center gap-3">
+                        <i data-lucide="sparkles" class="text-rose-500 w-5 h-5 flex-shrink-0"></i>
+                        <p class="text-xs text-rose-800 leading-relaxed">"Dukungan kecil dari keluarga adalah modal kepercayaan diri terbesar anak untuk terus tumbuh menjadi inovator mandiri di masa mendatang."</p>
+                    </div>
+                </div>
+
+                <!-- UMUM PANEL -->
+                <div id="panel-role-umum" class="role-panel hidden space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="p-3.5 bg-emerald-50 text-emerald-600 rounded-2xl">
+                            <i data-lucide="globe" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">Untuk Konsumen & Mitra</span>
+                            <h3 class="text-2xl font-bold text-slate-900 mt-2">Akses Produk Unik & Edukatif Secara Transparan</h3>
+                            <p class="text-slate-500 text-sm mt-1 leading-relaxed">Dari makanan ringan olahan dapur sekolah, kerajinan rotan tradisional, hingga jasa desain digital. Beli langsung dengan mudah dan bangun ekosistem dukung karya anak bangsa.</p>
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="border border-slate-100 p-4 rounded-xl flex gap-3">
+                            <i data-lucide="wallet" class="text-emerald-600 w-5 h-5"></i>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-xs">Harga Orisinal & Jujur</h4>
+                                <p class="text-[11px] text-slate-400 mt-1">Tanpa mark-up biaya admin eksternal besar. Transaksi langsung menguntungkan siswa.</p>
+                            </div>
+                        </div>
+                        <div class="border border-slate-100 p-4 rounded-xl flex gap-3">
+                            <i data-lucide="message-square" class="text-emerald-600 w-5 h-5"></i>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-xs">Pemesanan Terintegrasi</h4>
+                                <p class="text-[11px] text-slate-400 mt-1">Sistem pencatatan pesanan di dalam aplikasi dengan nomor ID pesanan khusus untuk diproses langsung.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 5: LACAK PESANAN -->
+        <section id="section-lacak" class="hidden max-w-2xl mx-auto px-4 py-10 transition-opacity duration-300">
+            <div class="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                        <i data-lucide="search" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Lacak Status & Balasan Pesanan</h2>
+                    <p class="text-xs text-slate-400">Masukkan ID Pesanan Anda (contoh: ORD-1234) untuk melihat status pengerjaan serta pesan balasan dari Admin/Siswa Kreator.</p>
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" id="search-order-id" placeholder="Masukkan ID Pesanan (Contoh: ORD-1234)..." class="flex-grow px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:border-brand-500 uppercase">
+                    <button onclick="trackOrder()" class="bg-brand-500 hover:bg-brand-600 text-white px-6 py-3 rounded-xl font-bold text-sm transition-colors flex items-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4"></i> Cari
+                    </button>
+                </div>
+
+                <!-- Tracking Result Container (EDU-MESSENGER IN-APP CHAT) -->
+                <div id="tracking-result" class="hidden border-t border-slate-100 pt-6 space-y-4">
+                    <!-- Dynamic tracking info and chat box will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: ADMIN PANEL -->
+        <section id="section-admin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 transition-opacity duration-300">
+            <!-- Admin Cover / Header -->
+            <div class="bg-slate-900 text-white p-6 md:p-8 rounded-3xl mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="space-y-1">
+                    <span class="bg-red-500/20 text-red-300 border border-red-500/30 text-xs px-2.5 py-1 rounded-md font-semibold">Area Manajemen Khusus</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Pusat Kendali EduKarya</h2>
+                    <p class="text-slate-400 text-xs md:text-sm">Kelola identitas logo sekolah, tambah & hapus katalog karya, ganti kata sandi admin, serta balas pemesanan masuk secara internal.</p>
+                </div>
+                <!-- Reset App Button for demo/testing -->
+                <button onclick="resetToDefaultData()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Reset Data Bawaan
+                </button>
+            </div>
+
+            <!-- ADMIN DASHBOARD OVERVIEW (STATISTICS CARDS) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase">Total Karya</p>
+                        <h4 class="text-2xl font-bold text-slate-900 mt-1" id="admin-stat-total-products">0</h4>
+                    </div>
+                    <div class="p-3 bg-brand-50 text-brand-600 rounded-xl">
+                        <i data-lucide="package" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase">Antrean Pesanan</p>
+                        <h4 class="text-2xl font-bold text-slate-900 mt-1" id="admin-stat-pending">0</h4>
+                    </div>
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                        <i data-lucide="clock" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase">Total Pesanan</p>
+                        <h4 class="text-2xl font-bold text-slate-900 mt-1" id="admin-stat-total-orders">0</h4>
+                    </div>
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                        <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase">Pendapatan Siswa</p>
+                        <h4 class="text-xl font-black text-emerald-600 mt-1" id="admin-stat-revenue">Rp 0</h4>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i data-lucide="wallet" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- COL 1: SETTING LOGO & PASSWORD -->
+                <div class="space-y-6">
+                    <!-- LOGO AND APP SETTING -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <i data-lucide="settings-2" class="w-5 h-5 text-brand-600"></i> Pengaturan Logo & Nama
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Ubah nama dan inisial logo ikon yang muncul di bilah navigasi utama secara langsung tanpa coding.</p>
+                        
+                        <div class="space-y-3 pt-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Inisial Ikon Logo</label>
+                                <input type="text" id="setting-logo-char" max="2" placeholder="Contoh: EK, SP, SD" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Aplikasi / Sekolah</label>
+                                <input type="text" id="setting-logo-text" placeholder="Contoh: EduKarya" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+                            <button onclick="saveLogoSettings()" class="w-full bg-brand-500 hover:bg-brand-600 text-white py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="save" class="w-4 h-4"></i> Simpan Perubahan Logo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SECURITY (PASSWORD SETTING) -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <i data-lucide="lock" class="w-5 h-5 text-red-600"></i> Pengaturan Kata Sandi Admin
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Ganti kata sandi default admin Anda demi menjaga keamanan kontrol penuh aplikasi.</p>
+                        
+                        <div class="space-y-3 pt-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi Baru</label>
+                                <input type="password" id="setting-admin-password" placeholder="Minimal 4 karakter" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+                            <button onclick="changeAdminPassword()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i> Simpan Sandi Baru
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAMBAH PRODUK FORM -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-brand-600"></i> Tambah Produk Siswa
+                        </h3>
+                        <form id="add-product-form" onsubmit="handleAddProduct(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Produk Karya *</label>
+                                <input type="text" id="prod-name" required placeholder="Contoh: Keripik Singkong Renyah" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Harga (Rp) *</label>
+                                    <input type="number" id="prod-price" required placeholder="Contoh: 15000" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori *</label>
+                                    <select id="prod-category" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                                        <option value="Kerajinan">Kerajinan</option>
+                                        <option value="Kuliner">Kuliner</option>
+                                        <option value="Seni">Seni & Desain</option>
+                                        <option value="Teknologi">Teknologi & Jasa</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Siswa / Kelas *</label>
+                                <input type="text" id="prod-creator" required placeholder="Contoh: Fahri (Kelas XI RPL)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Ilustrasi Produk (URL)</label>
+                                <input type="url" id="prod-image" placeholder="https://unsplash.com/..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                                <p class="text-[10px] text-slate-400 mt-1">Kosongkan untuk menggunakan ilustrasi bawaan sistem yang menarik secara otomatis.</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Produk *</label>
+                                <textarea id="prod-desc" required rows="3" placeholder="Deskripsikan komposisi, bahan, keunggulan, atau cara pemesanan khusus..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white py-2.5 rounded-lg text-xs font-bold shadow-md shadow-brand-100 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Karya Ke Katalog
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- COL 2 & 3: MANAJEMEN KATALOG & ORDER MASUK -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- MANAGE PRODUCTS LIST -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                <i data-lucide="layout-list" class="w-5 h-5 text-brand-600"></i> Kelola & Hapus Produk (<span id="count-items">0</span>)
+                            </h3>
+                        </div>
+
+                        <!-- Table/List structure -->
+                        <div class="overflow-x-auto max-h-[400px] overflow-y-auto border border-slate-100 rounded-xl">
+                            <table class="min-w-full divide-y divide-slate-100 text-left text-xs">
+                                <thead class="bg-slate-50 sticky top-0 text-slate-500 font-semibold uppercase tracking-wider">
+                                    <tr>
+                                        <th class="px-4 py-3">Produk</th>
+                                        <th class="px-4 py-3">Kategori</th>
+                                        <th class="px-4 py-3">Siswa Kreator</th>
+                                        <th class="px-4 py-3">Harga</th>
+                                        <th class="px-4 py-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-product-rows" class="divide-y divide-slate-100 text-slate-600">
+                                    <!-- Dynamic rows will render here -->
+                                </tbody>
+                            </table>
+                            <div id="admin-empty-products" class="hidden text-center py-8 text-slate-400">
+                                Belum ada karya diunggah. Silakan tambah karya melalui formulir di samping.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ORDERS LIST -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                <i data-lucide="clipboard-list" class="w-5 h-5 text-indigo-600"></i> Daftar Pesanan Pelanggan (<span id="count-orders">0</span>)
+                            </h3>
+                            <button onclick="clearAllOrders()" class="text-xs text-red-500 hover:text-red-700 font-semibold flex items-center gap-1">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Semua Pesanan
+                            </button>
+                        </div>
+
+                        <!-- Order Table/List -->
+                        <div class="overflow-x-auto max-h-[450px] overflow-y-auto border border-slate-100 rounded-xl">
+                            <table class="min-w-full divide-y divide-slate-100 text-left text-xs">
+                                <thead class="bg-slate-50 sticky top-0 text-slate-500 font-semibold uppercase tracking-wider">
+                                    <tr>
+                                        <th class="px-4 py-3">ID / Pelanggan</th>
+                                        <th class="px-4 py-3">Karya Dipesan & Messenger</th>
+                                        <th class="px-4 py-3">Status</th>
+                                        <th class="px-4 py-3 text-center">Tindakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-order-rows" class="divide-y divide-slate-100 text-slate-600">
+                                    <!-- Dynamic orders will render here -->
+                                </tbody>
+                            </table>
+                            <div id="admin-empty-orders" class="hidden text-center py-8 text-slate-400">
+                                Belum ada pesanan masuk. Sediakan karya terbaik untuk mulai menerima pemesanan!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="text-slate-800 font-bold tracking-tight text-sm text-footer-brand">EduKarya</span>
+                <span class="text-xs text-slate-400">| © 2026 Platform Wirausaha Sekolah Mandiri</span>
+            </div>
+            <div class="flex space-x-6 text-xs text-slate-400 font-medium">
+                <a href="#" onclick="switchTab('beranda')" class="hover:text-slate-950 transition-colors">Beranda</a>
+                <a href="#" onclick="switchTab('katalog')" class="hover:text-slate-950 transition-colors">Katalog Produk</a>
+                <a href="#" onclick="switchTab('peran')" class="hover:text-slate-950 transition-colors">Portal Peran</a>
+                <a href="#" onclick="switchTab('lacak')" class="hover:text-slate-950 transition-colors">Lacak Pesanan</a>
+                <a href="#" onclick="switchTab('admin')" class="hover:text-slate-950 transition-colors">Admin Panel</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: DETAIL PRODUK & FORM PEMESANAN -->
+    <div id="product-detail-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div onclick="closeProductDetailModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+            <!-- This element is to trick the browser into centering the modal contents. -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal panel -->
+            <div class="relative inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+                <!-- Close Button -->
+                <button onclick="closeProductDetailModal()" class="absolute right-4 top-4 bg-slate-100 hover:bg-slate-200 text-slate-700 p-1.5 rounded-full transition-colors z-10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Modal Grid Content -->
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    <!-- Left: Product Image -->
+                    <div class="bg-slate-50 flex items-center justify-center min-h-[250px] relative">
+                        <img id="modal-img" src="" alt="Detail Produk" class="w-full h-full object-cover max-h-[350px]" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600'">
+                        <span id="modal-cat" class="absolute top-4 left-4 bg-white/95 text-brand-700 text-xs px-2.5 py-1 rounded-md font-semibold shadow-sm">Kategori</span>
+                    </div>
+
+                    <!-- Right: Product Details & Order Form -->
+                    <div class="p-6 md:p-8 flex flex-col justify-between max-h-[500px] overflow-y-auto">
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-900 tracking-tight" id="modal-title">Nama Produk Karya Siswa</h3>
+                                <p class="text-xs text-brand-600 font-semibold mt-1" id="modal-creator">Oleh: Nama Siswa (Kelas)</p>
+                            </div>
+
+                            <p class="text-2xl font-black text-slate-900" id="modal-price">Rp 0</p>
+
+                            <div class="border-t border-b border-slate-100 py-3">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Deskripsi Karya:</h4>
+                                <p class="text-slate-600 text-xs leading-relaxed" id="modal-desc">Detail penjelasan karya siswa di sini.</p>
+                            </div>
+                        </div>
+
+                        <!-- Action Form Segment -->
+                        <div class="mt-6 space-y-3">
+                            <button onclick="showOrderForm()" class="w-full bg-brand-500 hover:bg-brand-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-brand-100 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-cart" class="w-5 h-5"></i> Pesan Sekarang & Dukung Karya
+                            </button>
+                            <p class="text-[10px] text-slate-400 text-center">Proses pemesanan mudah tanpa login rumit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FORMULIR PEMESANAN KARYA -->
+    <div id="order-form-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div onclick="closeOrderFormModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+            <!-- This element is to trick the browser into centering the modal contents. -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal panel -->
+            <div class="relative inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
+                <!-- Header -->
+                <div class="bg-brand-600 text-white p-6 relative">
+                    <button onclick="closeOrderFormModal()" class="absolute right-4 top-4 text-white/80 hover:text-white p-1 rounded-full hover:bg-white/10 transition-all">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                    <span class="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded uppercase font-semibold">Formulir Pesanan</span>
+                    <h3 class="text-lg font-bold mt-1" id="order-form-product-title">Tas Lukis Kanvas</h3>
+                    <p class="text-xs text-brand-100" id="order-form-product-price">Total Pembayaran: Rp 85.000</p>
+                </div>
+
+                <!-- Form body -->
+                <form id="purchase-form" onsubmit="submitPurchaseOrder(event)" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pemesan / Pembeli *</label>
+                        <input type="text" id="order-buyer-name" required placeholder="Tulis nama lengkap Anda" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Peran Anda *</label>
+                        <select id="order-buyer-role" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                            <option value="Siswa">Siswa</option>
+                            <option value="Guru">Guru/Staff</option>
+                            <option value="Orang Tua">Orang Tua Wali</option>
+                            <option value="Umum" selected>Masyarakat Umum</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pesan Khusus / Catatan Tambahan</label>
+                        <textarea id="order-buyer-notes" rows="2" placeholder="Tuliskan jika ada permintaan ukuran, warna, pengiriman ke kelas, dll." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500"></textarea>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-brand-100 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i> Kirim Pesanan Sekarang
+                        </button>
+                        <p class="text-[10px] text-slate-400 text-center mt-2 leading-normal">Setelah dikirim, pesanan akan masuk ke sistem dan Anda dapat mengecek status balasan menggunakan ID Pesanan.</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: VERIFIKASI PASSWORD ADMIN -->
+    <div id="admin-password-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div onclick="closeAdminPasswordModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+            <!-- Centering element -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal Panel -->
+            <div class="relative inline-block align-middle bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full p-6">
+                <!-- Close Button -->
+                <button onclick="closeAdminPasswordModal()" class="absolute right-4 top-4 bg-slate-100 hover:bg-slate-200 text-slate-700 p-1.5 rounded-full transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <div class="text-center space-y-3">
+                    <div class="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Verifikasi Akses Admin</h3>
+                    <p class="text-xs text-slate-500">Masukkan kata sandi untuk mengakses halaman pengaturan dan manajemen.</p>
+                </div>
+                <form onsubmit="verifyAdminPassword(event)" class="mt-4 space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi *</label>
+                        <input type="password" id="admin-password-input" required placeholder="Masukkan kata sandi" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500 text-center">
+                    </div>
+                    <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white py-2.5 rounded-lg text-xs font-bold transition-all">
+                        Masuk ke Panel Admin
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SUKSES PEMESANAN (MENAMPILKAN ID PESANAN) -->
+    <div id="order-success-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div onclick="closeOrderSuccessModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+            <!-- Centering element -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal Panel -->
+            <div class="relative inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full p-6 text-center space-y-4">
+                <div class="w-16 h-16 bg-brand-50 text-brand-600 rounded-full flex items-center justify-center mx-auto">
+                    <i data-lucide="check-circle" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Pesanan Berhasil Dikirim!</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">Pesanan Anda telah masuk ke sistem sekolah. Silakan simpan dan salin ID Pesanan berikut untuk mengecek obrolan balasan langsung dari penjual:</p>
+                
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between font-mono text-lg font-bold text-slate-800">
+                    <span id="success-order-id-text">ORD-0000</span>
+                    <button onclick="copyOrderID()" class="text-brand-600 hover:text-brand-700 p-1.5 hover:bg-brand-50 rounded-lg transition-colors" title="Salin ID">
+                        <i data-lucide="copy" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                
+                <button onclick="closeOrderSuccessModal(); switchTab('lacak')" class="w-full bg-brand-500 hover:bg-brand-600 text-white py-2.5 rounded-xl text-xs font-bold transition-all">
+                    Buka Obrolan / Lacak Pesanan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: MESSENGER INTERNAL ADMIN (UNTUK CHAT DENGAN PEMBELI) -->
+    <div id="admin-messenger-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div onclick="closeAdminMessengerModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+            <!-- Centering element -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal Panel -->
+            <div class="relative inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full flex flex-col h-[550px]">
+                <!-- Header Chat -->
+                <div class="bg-brand-600 text-white px-6 py-4 flex justify-between items-center rounded-t-3xl">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                            <i data-lucide="message-square" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm" id="admin-chat-buyer-name">Nama Pembeli</h3>
+                            <p class="text-[10px] text-brand-100" id="admin-chat-order-id">ORD-0000 • Siswa</p>
+                        </div>
+                    </div>
+                    <button onclick="closeAdminMessengerModal()" class="text-white/80 hover:text-white p-1 rounded-full hover:bg-white/10 transition-all">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Chat Body (Messages List) -->
+                <div class="flex-grow p-6 overflow-y-auto bg-slate-50 space-y-3" id="admin-chat-box-messages">
+                    <!-- Chat bubbles loaded dynamically -->
+                </div>
+
+                <!-- Chat Footer (Send message form) -->
+                <form id="admin-chat-form" onsubmit="sendAdminMessage(event)" class="p-4 bg-white border-t border-slate-100 flex gap-2 rounded-b-3xl">
+                    <input type="text" id="admin-chat-input" placeholder="Tulis balasan langsung ke pembeli..." required class="flex-grow px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-500 focus:bg-white transition-all">
+                    <button type="submit" class="bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-md shadow-brand-100">
+                        <i data-lucide="send" class="w-4 h-4"></i> Kirim
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT STATE & APPLICATION ENGINE -->
+    <script>
+        // --- DATA DEFAULT (BAWAAN APLIKASI) ---
+        const defaultProducts = [
+            {
+                id: "prod-1",
+                name: "Tas Kanvas Lukis Flora",
+                price: 85000,
+                category: "Kerajinan",
+                creator: "Rania (Kelas XII Kriya)",
+                image: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600",
+                desc: "Tas jinjing berbahan kanvas tebal yang dilukis secara manual satu per satu menggunakan cat akrilik tahan air berkualias tinggi. Cocok untuk kuliah atau membawa barang belanjaan ramah lingkungan."
+            },
+            {
+                id: "prod-2",
+                name: "Braket Kayu Hias Estetis",
+                price: 45000,
+                category: "Kerajinan",
+                creator: "Budi & Team (Kelas XI Bangunan)",
+                image: "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&q=80&w=600",
+                desc: "Rak gantung estetik dari bahan kayu jati belanda sisa produksi berdaya guna tinggi. Kuat menopang pot tanaman hias kecil, pajangan dinding, atau buku-buku favorit Anda."
+            },
+            {
+                id: "prod-3",
+                name: "Keripik Brownies 'Crisp-it'",
+                price: 15000,
+                category: "Kuliner",
+                creator: "Aisyah (Kelas X Tata Boga)",
+                image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=600",
+                desc: "Keripik tipis bertekstur super renyah dengan rasa cokelat brownies yang pekat dan legit. Menggunakan mentega pilihan dan taburan keju cheddar parut orisinal."
+            },
+            {
+                id: "prod-4",
+                name: "Gantungan Kunci Resin Clay",
+                price: 10000,
+                category: "Kerajinan",
+                creator: "Cindy (Kelas XII Seni Rupa)",
+                image: "https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&q=80&w=600",
+                desc: "Gantungan kunci berbahan resin transparan yang diisi dengan hiasan figur clay buatan tangan berbentuk beruang lucu. Hadiah mini yang sangat menggemaskan."
+            },
+            {
+                id: "prod-5",
+                name: "Lukisan Akrilik 'Senja Sekolah'",
+                price: 150000,
+                category: "Seni",
+                creator: "Fajar (Kelas XII Seni Rupa)",
+                image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&q=80&w=600",
+                desc: "Karya seni lukis kanvas ukuran 30x40 cm menggambarkan sudut teduh taman sekolah di kala sore hari. Termasuk bingkai minimalis hitam siap pajang."
+            },
+            {
+                id: "prod-6",
+                name: "Jasa Desain Poster & Feed Sosmed",
+                price: 35000,
+                category: "Teknologi",
+                creator: "Dimas (Kelas XI DKV)",
+                image: "https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&q=80&w=600",
+                desc: "Layanan jasa pembuatan aset digital visual untuk bisnis online Anda. Dikerjakan menggunakan perangkat lunak industri standar. Revisi maksimal 2 kali."
+            }
+        ];
+
+        // --- APPLICATION STATE ---
+        let state = {
+            products: [],
+            orders: [],
+            logo: {
+                char: "E",
+                text: "EduKarya"
+            },
+            selectedCategory: "Semua",
+            activeTab: "beranda",
+            activeRoleView: "guru",
+            currentSelectedProductForOrder: null,
+            isAdminAuthenticated: false,
+            adminPassword: "admin123", // Default admin password
+            currentActiveChatOrder: null // Track order ID currently being chatted in Admin Panel
+        };
+
+        // --- INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromLocalStorage();
+            initializeUI();
+            lucide.createIcons();
+        });
+
+        // --- LOCAL STORAGE HANDLING ---
+        function loadStateFromLocalStorage() {
+            const savedProducts = localStorage.getItem('edukarya_products');
+            const savedOrders = localStorage.getItem('edukarya_orders');
+            const savedLogo = localStorage.getItem('edukarya_logo');
+            const savedPassword = localStorage.getItem('edukarya_admin_password');
+
+            if (savedProducts) {
+                state.products = JSON.parse(savedProducts);
+            } else {
+                state.products = [...defaultProducts];
+                saveProductsToLocalStorage();
+            }
+
+            if (savedOrders) {
+                state.orders = JSON.parse(savedOrders);
+            } else {
+                state.orders = [];
+            }
+
+            if (savedLogo) {
+                state.logo = JSON.parse(savedLogo);
+            } else {
+                state.logo = { char: "E", text: "EduKarya" };
+            }
+
+            if (savedPassword) {
+                state.adminPassword = savedPassword;
+            } else {
+                state.adminPassword = "admin123";
+            }
+        }
+
+        function saveProductsToLocalStorage() {
+            localStorage.setItem('edukarya_products', JSON.stringify(state.products));
+        }
+
+        function saveOrdersToLocalStorage() {
+            localStorage.setItem('edukarya_orders', JSON.stringify(state.orders));
+        }
+
+        function saveLogoToLocalStorage() {
+            localStorage.setItem('edukarya_logo', JSON.stringify(state.logo));
+        }
+
+        function savePasswordToLocalStorage() {
+            localStorage.setItem('edukarya_admin_password', state.adminPassword);
+        }
+
+        // --- PASSWORD VERIFICATION METHODS ---
+        function openAdminPasswordModal() {
+            document.getElementById('admin-password-input').value = '';
+            document.getElementById('admin-password-modal').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('admin-password-input').focus();
+            }, 100);
+            lucide.createIcons();
+        }
+
+        function closeAdminPasswordModal() {
+            document.getElementById('admin-password-modal').classList.add('hidden');
+        }
+
+        function verifyAdminPassword(event) {
+            event.preventDefault();
+            const password = document.getElementById('admin-password-input').value;
+            if (password === state.adminPassword) {
+                state.isAdminAuthenticated = true;
+                closeAdminPasswordModal();
+                showToast("Akses Admin Berhasil Diverifikasi!", "success");
+                switchTab('admin');
+            } else {
+                showToast("Kata sandi salah! Silakan coba lagi.", "error");
+            }
+        }
+
+        function changeAdminPassword() {
+            const newPassword = document.getElementById('setting-admin-password').value.trim();
+            if (!newPassword || newPassword.length < 4) {
+                showToast("Kata sandi baru minimal harus 4 karakter!", "error");
+                return;
+            }
+            state.adminPassword = newPassword;
+            savePasswordToLocalStorage();
+            document.getElementById('setting-admin-password').value = '';
+            showToast("Kata sandi admin berhasil diperbarui!", "success");
+        }
+
+        // --- TOAST NOTIFICATIONS ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let icon = 'check-circle';
+            let bgClass = 'bg-white border-l-4 border-brand-500';
+            let textClass = 'text-slate-800';
+            
+            if (type === 'error') {
+                icon = 'alert-triangle';
+                bgClass = 'bg-red-50 border-l-4 border-red-500';
+                textClass = 'text-red-900';
+            } else if (type === 'info') {
+                icon = 'info';
+                bgClass = 'bg-blue-50 border-l-4 border-blue-500';
+                textClass = 'text-blue-900';
+            }
+
+            toast.className = `p-4 rounded-xl shadow-lg border border-slate-100 flex items-center gap-3 transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto max-w-sm ${bgClass}`;
+            toast.innerHTML = `
+                <i data-lucide="${icon}" class="w-5 h-5 flex-shrink-0 ${type === 'success' ? 'text-brand-600' : type === 'error' ? 'text-red-600' : 'text-blue-600'}"></i>
+                <div class="text-xs font-medium ${textClass}">${message}</div>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // Animate In
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // Auto Remove after 4 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // --- REVENUE CALCULATION ---
+        function calculateRevenue() {
+            return state.orders
+                .filter(o => o.status === 'Selesai')
+                .reduce((sum, o) => sum + (o.productPrice || 0), 0);
+        }
+
+        // --- UI DRAW/RENDER METHODS ---
+        function initializeUI() {
+            updateNavbarLogo();
+            renderCatalog();
+            renderAdminProducts();
+            renderAdminOrders();
+            updateStatistics();
+            
+            // Populate Admin Inputs with current settings
+            document.getElementById('setting-logo-char').value = state.logo.char;
+            document.getElementById('setting-logo-text').value = state.logo.text;
+        }
+
+        function updateNavbarLogo() {
+            document.getElementById('logo-icon').innerText = state.logo.char;
+            document.getElementById('logo-text').innerText = state.logo.text;
+            
+            // Update Footer brand too
+            const footerBrands = document.querySelectorAll('.text-footer-brand');
+            footerBrands.forEach(el => el.innerText = state.logo.text);
+        }
+
+        function updateStatistics() {
+            document.getElementById('stat-products').innerText = state.products.length;
+            document.getElementById('stat-orders').innerText = state.orders.length;
+            document.getElementById('count-items').innerText = state.products.length;
+            document.getElementById('count-orders').innerText = state.orders.length;
+
+            // Render admin-specific stats
+            const adminTotalProductsEl = document.getElementById('admin-stat-total-products');
+            if (adminTotalProductsEl) {
+                adminTotalProductsEl.innerText = state.products.length;
+            }
+            const adminPendingOrdersEl = document.getElementById('admin-stat-pending');
+            if (adminPendingOrdersEl) {
+                const pendingCount = state.orders.filter(o => o.status !== 'Selesai').length;
+                adminPendingOrdersEl.innerText = pendingCount;
+            }
+            const adminTotalOrdersEl = document.getElementById('admin-stat-total-orders');
+            if (adminTotalOrdersEl) {
+                adminTotalOrdersEl.innerText = state.orders.length;
+            }
+            const adminTotalRevenueEl = document.getElementById('admin-stat-revenue');
+            if (adminTotalRevenueEl) {
+                adminTotalRevenueEl.innerText = 'Rp ' + formatPrice(calculateRevenue());
+            }
+        }
+
+        // RENDER CATALOG
+        function renderCatalog() {
+            const grid = document.getElementById('product-grid');
+            const searchVal = document.getElementById('catalog-search').value.toLowerCase();
+            grid.innerHTML = '';
+
+            let filtered = state.products.filter(p => {
+                const matchesCategory = (state.selectedCategory === "Semua" || p.category === state.selectedCategory);
+                const matchesSearch = (p.name.toLowerCase().includes(searchVal) || 
+                                       p.desc.toLowerCase().includes(searchVal) || 
+                                       p.creator.toLowerCase().includes(searchVal));
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                document.getElementById('empty-catalog-state').classList.remove('hidden');
+            } else {
+                document.getElementById('empty-catalog-state').classList.add('hidden');
+                
+                filtered.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-all group flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div>
+                            <!-- Product Image -->
+                            <div class="h-44 bg-slate-50 relative overflow-hidden flex items-center justify-center">
+                                <img src="${p.image || 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600'}" 
+                                     alt="${p.name}" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600'">
+                                <span class="absolute top-3 left-3 bg-white/95 text-brand-700 text-[10px] font-bold px-2.5 py-1 rounded-md shadow-sm">${p.category}</span>
+                            </div>
+                            
+                            <!-- Product Info -->
+                            <div class="p-4 space-y-2">
+                                <div class="space-y-0.5">
+                                    <h4 class="font-bold text-slate-800 text-sm line-clamp-1 group-hover:text-brand-600 transition-colors">${p.name}</h4>
+                                    <p class="text-[10px] text-slate-400 font-medium">Oleh: ${p.creator}</p>
+                                </div>
+                                <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed h-8">${p.desc}</p>
+                            </div>
+                        </div>
+
+                        <!-- Price and Action -->
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <div class="flex flex-col">
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Harga</span>
+                                <span class="font-extrabold text-slate-900 text-sm">Rp ${formatPrice(p.price)}</span>
+                            </div>
+                            <button onclick="openProductDetailModal('${p.id}')" class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors flex items-center gap-1">
+                                Lihat Detail
+                            </button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+        }
+
+        // RENDER ADMIN MANAGE SECTION
+        function renderAdminProducts() {
+            const tbody = document.getElementById('admin-product-rows');
+            const emptyEl = document.getElementById('admin-empty-products');
+            tbody.innerHTML = '';
+
+            if (state.products.length === 0) {
+                emptyEl.classList.remove('hidden');
+            } else {
+                emptyEl.classList.add('hidden');
+                state.products.forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="px-4 py-3 font-semibold text-slate-800">${p.name}</td>
+                        <td class="px-4 py-3"><span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded">${p.category}</span></td>
+                        <td class="px-4 py-3 text-slate-500">${p.creator}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-800">Rp ${formatPrice(p.price)}</td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="deleteProduct('${p.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        // RENDER ADMIN ORDERS
+        function renderAdminOrders() {
+            const tbody = document.getElementById('admin-order-rows');
+            const emptyEl = document.getElementById('admin-empty-orders');
+            tbody.innerHTML = '';
+
+            if (state.orders.length === 0) {
+                emptyEl.classList.remove('hidden');
+            } else {
+                emptyEl.classList.add('hidden');
+                state.orders.forEach(o => {
+                    let statusBadge = '';
+                    if (o.status === 'Baru') {
+                        statusBadge = `<span class="bg-blue-50 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-100">Baru</span>`;
+                    } else if (o.status === 'Diproses') {
+                        statusBadge = `<span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-100">Diproses</span>`;
+                    } else {
+                        statusBadge = `<span class="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-100">Selesai</span>`;
+                    }
+
+                    const lastMsg = o.messages && o.messages.length > 0 ? o.messages[o.messages.length - 1] : null;
+                    const lastMsgText = lastMsg ? `<b>${lastMsg.sender === 'admin' ? 'Anda' : 'Pembeli'}:</b> ${lastMsg.text}` : 'Belum ada obrolan.';
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="px-4 py-3">
+                            <div class="font-semibold text-slate-800">${o.buyerName}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">ID: ${o.id} • ${o.buyerRole}</div>
+                        </td>
+                        <td class="px-4 py-3 text-slate-600">
+                            <div class="font-semibold text-xs">${o.productName}</div>
+                            <div class="text-[10px] text-slate-400 line-clamp-1 max-w-xs mt-0.5">${lastMsgText}</div>
+                            <!-- Messenger Quick Link -->
+                            <button onclick="openAdminMessenger('${o.id}')" class="mt-2 text-[10px] bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 px-2 py-1 rounded-md font-bold flex items-center gap-1 transition-colors">
+                                <i data-lucide="message-square" class="w-3 h-3"></i> EduKarya Messenger
+                            </button>
+                        </td>
+                        <td class="px-4 py-3">${statusBadge}</td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="flex items-center justify-center gap-1">
+                                <button onclick="updateOrderStatus('${o.id}', 'Diproses')" title="Tandai Diproses" class="p-1 hover:bg-amber-50 rounded text-amber-600 transition-colors">
+                                    <i data-lucide="clock" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="updateOrderStatus('${o.id}', 'Selesai')" title="Tandai Selesai" class="p-1 hover:bg-emerald-50 rounded text-emerald-600 transition-colors">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteOrder('${o.id}')" title="Hapus Pesanan" class="p-1 hover:bg-red-50 rounded text-red-500 transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+            lucide.createIcons();
+        }
+
+        // --- VIEW SWITCHING MANAGEMENT ---
+        function switchTab(tabId) {
+            // Check for admin page password
+            if (tabId === 'admin' && !state.isAdminAuthenticated) {
+                openAdminPasswordModal();
+                return;
+            }
+
+            // Lock again if switching away from admin tab
+            if (tabId !== 'admin') {
+                state.isAdminAuthenticated = false;
+            }
+
+            state.activeTab = tabId;
+            
+            // Toggle active classes in navigation items
+            const navs = ['beranda', 'katalog', 'peran', 'lacak', 'admin'];
+            navs.forEach(nav => {
+                const desktopEl = document.getElementById(`nav-${nav}`);
+                if (desktopEl) {
+                    if (nav === tabId) {
+                        desktopEl.className = "px-4 py-2 rounded-lg text-sm font-medium transition-colors text-brand-600 bg-brand-50";
+                    } else {
+                        desktopEl.className = "px-4 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-50";
+                    }
+                }
+                
+                // Content sections
+                const sectionEl = document.getElementById(`section-${nav}`);
+                if (sectionEl) {
+                    if (nav === tabId) {
+                        sectionEl.classList.remove('hidden');
+                        sectionEl.classList.add('opacity-100');
+                    } else {
+                        sectionEl.classList.add('hidden');
+                        sectionEl.classList.remove('opacity-100');
+                    }
+                }
+            });
+
+            // Specific action on switching tabs
+            if (tabId === 'katalog') {
+                renderCatalog();
+            } else if (tabId === 'admin') {
+                renderAdminProducts();
+                renderAdminOrders();
+                updateStatistics();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- INTERACTIVE ROLE VIEWS ---
+        function switchRoleView(role) {
+            state.activeRoleView = role;
+            
+            // Update Tab Button States
+            const roles = ['guru', 'siswa', 'orangtua', 'umum'];
+            roles.forEach(r => {
+                const btn = document.getElementById(`btn-view-${r}`);
+                if (r === role) {
+                    btn.className = "role-tab flex-1 py-3 text-center border-b-2 border-brand-500 text-brand-600 font-semibold text-sm transition-all flex items-center justify-center gap-2";
+                } else {
+                    btn.className = "role-tab flex-1 py-3 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium text-sm transition-all flex items-center justify-center gap-2";
+                }
+
+                // Update panel visibility
+                const panel = document.getElementById(`panel-role-${r}`);
+                if (r === role) {
+                    panel.classList.remove('hidden');
+                } else {
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function viewRolePortal(role) {
+            switchTab('peran');
+            switchRoleView(role);
+        }
+
+        // --- CATALOG FILTER ACTIONS ---
+        function setCategoryFilter(category) {
+            state.selectedCategory = category;
+            
+            // Style active/inactive filter buttons
+            const btns = document.querySelectorAll('.cat-filter-btn');
+            btns.forEach(btn => {
+                if (btn.innerText.includes(category) || (category === "Seni" && btn.innerText.includes("Seni & Desain")) || (category === "Teknologi" && btn.innerText.includes("Teknologi & Jasa"))) {
+                    btn.className = "cat-filter-btn px-3.5 py-1.5 text-xs font-medium rounded-lg bg-brand-500 text-white shadow-sm transition-all";
+                } else {
+                    btn.className = "cat-filter-btn px-3.5 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all";
+                }
+            });
+
+            renderCatalog();
+        }
+
+        // --- ADMIN CONFIGURATION ACTIONS ---
+        function saveLogoSettings() {
+            const charInput = document.getElementById('setting-logo-char').value.trim();
+            const textInput = document.getElementById('setting-logo-text').value.trim();
+
+            if (!charInput || !textInput) {
+                showToast("Nama aplikasi dan inisial tidak boleh kosong!", "error");
+                return;
+            }
+
+            state.logo.char = charInput.substring(0, 2).toUpperCase();
+            state.logo.text = textInput;
+            
+            saveLogoToLocalStorage();
+            updateNavbarLogo();
+            showToast("Identitas Logo Sekolah berhasil diperbarui!");
+        }
+
+        function filterCatalog() {
+            renderCatalog();
+        }
+
+        function resetCatalogFilters() {
+            document.getElementById('catalog-search').value = '';
+            setCategoryFilter('Semua');
+        }
+
+        function handleAddProduct(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('prod-name').value.trim();
+            const price = parseInt(document.getElementById('prod-price').value);
+            const category = document.getElementById('prod-category').value;
+            const creator = document.getElementById('prod-creator').value.trim();
+            let image = document.getElementById('prod-image').value.trim();
+            const desc = document.getElementById('prod-desc').value.trim();
+
+            if (!name || isNaN(price) || !creator || !desc) {
+                showToast("Mohon lengkapi seluruh formulir bertanda bintang (*).", "error");
+                return;
+            }
+
+            // Fallback default Unsplash images based on category if empty
+            if (!image) {
+                if (category === "Kuliner") {
+                    image = "https://images.unsplash.com/photo-1541014741259-df5290dbf78d?auto=format&fit=crop&q=80&w=600";
+                } else if (category === "Seni") {
+                    image = "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=600";
+                } else if (category === "Teknologi") {
+                    image = "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=600";
+                } else {
+                    image = "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600";
+                }
+            }
+
+            const newProduct = {
+                id: 'prod-' + Date.now(),
+                name,
+                price,
+                category,
+                creator,
+                image,
+                desc
+            };
+
+            state.products.unshift(newProduct);
+            saveProductsToLocalStorage();
+            
+            // Reset Form & update views
+            document.getElementById('add-product-form').reset();
+            renderAdminProducts();
+            updateStatistics();
+            
+            showToast(`Karya "${name}" berhasil ditambahkan ke Katalog!`);
+        }
+
+        function deleteProduct(productId) {
+            const product = state.products.find(p => p.id === productId);
+            if (!product) return;
+
+            if (confirm(`Apakah Anda yakin ingin menghapus karya "${product.name}" dari katalog?`)) {
+                state.products = state.products.filter(p => p.id !== productId);
+                saveProductsToLocalStorage();
+                renderAdminProducts();
+                updateStatistics();
+                showToast(`Karya "${product.name}" telah dihapus.`, "info");
+            }
+        }
+
+        // --- PEMESANAN / ORDER ACTIONS ---
+        function openProductDetailModal(productId) {
+            const p = state.products.find(item => item.id === productId);
+            if (!p) return;
+
+            state.currentSelectedProductForOrder = p;
+
+            document.getElementById('modal-img').src = p.image;
+            document.getElementById('modal-cat').innerText = p.category;
+            document.getElementById('modal-title').innerText = p.name;
+            document.getElementById('modal-creator').innerText = `Oleh: ${p.creator}`;
+            document.getElementById('modal-price').innerText = `Rp ${formatPrice(p.price)}`;
+            document.getElementById('modal-desc').innerText = p.desc;
+
+            document.getElementById('product-detail-modal').classList.remove('hidden');
+        }
+
+        function closeProductDetailModal() {
+            document.getElementById('product-detail-modal').classList.add('hidden');
+        }
+
+        function showOrderForm() {
+            closeProductDetailModal();
+            const p = state.currentSelectedProductForOrder;
+            if (!p) return;
+
+            document.getElementById('order-form-product-title').innerText = p.name;
+            document.getElementById('order-form-product-price').innerText = `Total Pembayaran: Rp ${formatPrice(p.price)}`;
+            
+            document.getElementById('order-form-modal').classList.remove('hidden');
+        }
+
+        function closeOrderFormModal() {
+            document.getElementById('order-form-modal').classList.add('hidden');
+        }
+
+        function quickOrder(pName, pPrice, pCreator) {
+            state.currentSelectedProductForOrder = { name: pName, price: pPrice, creator: pCreator };
+            showOrderForm();
+        }
+
+        function submitPurchaseOrder(event) {
+            event.preventDefault();
+            const p = state.currentSelectedProductForOrder;
+            if (!p) return;
+
+            const buyerName = document.getElementById('order-buyer-name').value.trim();
+            const buyerRole = document.getElementById('order-buyer-role').value;
+            const notes = document.getElementById('order-buyer-notes').value.trim();
+
+            if (!buyerName) {
+                showToast("Lengkapi nama Anda terlebih dahulu.", "error");
+                return;
+            }
+
+            // Create initial messenger thread inside the order object
+            const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+            const messages = [
+                { sender: 'system', text: `Sistem: Pesanan berhasil dibuat untuk produk "${p.name}".`, timestamp: Date.now() }
+            ];
+
+            if (notes) {
+                messages.push({ sender: 'buyer', text: `Catatan pembeli: ${notes}`, timestamp: Date.now() });
+            }
+
+            const newOrder = {
+                id: orderId,
+                productName: p.name,
+                productPrice: p.price, // Store price for statistics
+                buyerName,
+                buyerRole,
+                notes,
+                messages, // Interactive internal messaging history
+                status: 'Baru',
+                timestamp: Date.now()
+            };
+
+            state.orders.unshift(newOrder);
+            saveOrdersToLocalStorage();
+            updateStatistics();
+
+            closeOrderFormModal();
+            document.getElementById('purchase-form').reset();
+
+            // SUCCESS MODAL DISPLAY WITH COPY OPTION
+            showToast(`Terima kasih ${buyerName}, pesanan Anda berhasil dibuat!`);
+
+            // Populate and show the success confirmation modal
+            document.getElementById('success-order-id-text').innerText = newOrder.id;
+            document.getElementById('order-success-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeOrderSuccessModal() {
+            document.getElementById('order-success-modal').classList.add('hidden');
+        }
+
+        // Clip board fallback as required
+        function copyOrderID() {
+            const idText = document.getElementById('success-order-id-text').innerText;
+            const tempInput = document.createElement("input");
+            tempInput.value = idText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast("ID Pesanan '" + idText + "' berhasil disalin!", "success");
+        }
+
+        // --- ORDER TRACKING & MESSENGER (BUYER PORTAL) ---
+        function trackOrder() {
+            const orderIdInput = document.getElementById('search-order-id').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('tracking-result');
+            resultDiv.innerHTML = '';
+            resultDiv.classList.remove('hidden');
+
+            if (!orderIdInput) {
+                showToast("Silakan masukkan ID Pesanan terlebih dahulu.", "error");
+                return;
+            }
+
+            const foundOrder = state.orders.find(o => o.id === orderIdInput);
+
+            if (!foundOrder) {
+                resultDiv.innerHTML = `
+                    <div class="text-center py-8 space-y-2">
+                        <div class="w-10 h-10 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto">
+                            <i data-lucide="x-circle" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm">ID Pesanan Tidak Ditemukan</h4>
+                        <p class="text-xs text-slate-400">Pastikan format ID benar (contoh: ORD-1234) dan tidak salah ketik.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            let statusColor = 'bg-blue-50 text-blue-700 border-blue-100';
+            if (foundOrder.status === 'Diproses') statusColor = 'bg-amber-50 text-amber-700 border-amber-100';
+            if (foundOrder.status === 'Selesai') statusColor = 'bg-emerald-50 text-emerald-700 border-emerald-100';
+
+            // Ensure messages list is initialized
+            if (!foundOrder.messages) {
+                foundOrder.messages = [];
+            }
+
+            // Render Messenger Discussion Thread Inside Tracking Section
+            let messagesHTML = '';
+            foundOrder.messages.forEach(msg => {
+                if (msg.sender === 'system') {
+                    messagesHTML += `
+                        <div class="text-center">
+                            <span class="bg-slate-100 text-slate-500 text-[10px] px-2 py-0.5 rounded-md font-mono">${msg.text}</span>
+                        </div>
+                    `;
+                } else if (msg.sender === 'buyer') {
+                    messagesHTML += `
+                        <div class="flex justify-end">
+                            <div class="bg-brand-500 text-white px-3.5 py-2 rounded-2xl rounded-tr-none text-xs max-w-[85%] shadow-sm">
+                                <p class="leading-relaxed">${msg.text}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Admin/Seller message
+                    messagesHTML += `
+                        <div class="flex justify-start">
+                            <div class="bg-slate-100 text-slate-800 px-3.5 py-2 rounded-2xl rounded-tl-none text-xs max-w-[85%] shadow-sm border border-slate-200">
+                                <span class="block text-[9px] text-brand-600 font-bold mb-0.5 uppercase">Admin / Siswa Kreator</span>
+                                <p class="leading-relaxed">${msg.text}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            resultDiv.innerHTML = `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4 text-left">
+                    <!-- Top Info bar -->
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-extrabold text-slate-900 text-sm">${foundOrder.productName}</h4>
+                            <p class="text-[10px] text-slate-400 font-mono">ID Pesanan: ${foundOrder.id} • ${foundOrder.buyerName}</p>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${statusColor}">${foundOrder.status}</span>
+                    </div>
+
+                    <!-- Messenger Box -->
+                    <div class="border-t border-slate-200/60 pt-4 space-y-3">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-600 mb-2">
+                            <i data-lucide="message-square" class="w-4 h-4 text-brand-500"></i> EduKarya Messenger
+                        </div>
+                        
+                        <!-- Scrollable Message List -->
+                        <div class="bg-white border border-slate-150 rounded-2xl p-4 shadow-inner space-y-3 max-h-[250px] overflow-y-auto" id="buyer-chat-scrollbox">
+                            ${messagesHTML}
+                        </div>
+
+                        <!-- Message Input Form -->
+                        <form onsubmit="sendBuyerMessage(event, '${foundOrder.id}')" class="flex gap-2 mt-2 pt-1">
+                            <input type="text" id="buyer-chat-input" required placeholder="Tulis pesan Anda ke Penjual/Admin..." class="flex-grow px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all">
+                            <button type="submit" class="bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+
+            // Auto-scroll chat box to bottom
+            const scrollbox = document.getElementById('buyer-chat-scrollbox');
+            if (scrollbox) {
+                scrollbox.scrollTop = scrollbox.scrollHeight;
+            }
+        }
+
+        // --- SENDER: BUYER MESSAGE ---
+        function sendBuyerMessage(event, orderId) {
+            event.preventDefault();
+            const inputEl = document.getElementById('buyer-chat-input');
+            const messageText = inputEl.value.trim();
+            if (!messageText) return;
+
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            if (!order.messages) order.messages = [];
+            order.messages.push({
+                sender: 'buyer',
+                text: messageText,
+                timestamp: Date.now()
+            });
+
+            saveOrdersToLocalStorage();
+            inputEl.value = '';
+            trackOrder(); // Reload the messaging layout to show the new bubble
+            showToast("Pesan dikirim!", "success");
+        }
+
+        // --- OPEN ADMIN MESSENGER DISKUSI MODAL ---
+        function openAdminMessenger(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            state.currentActiveChatOrder = order;
+
+            document.getElementById('admin-chat-buyer-name').innerText = order.buyerName;
+            document.getElementById('admin-chat-order-id').innerText = `${order.id} • ${order.buyerRole}`;
+            
+            // Clean the input
+            document.getElementById('admin-chat-input').value = '';
+
+            // Display Messenger modal
+            document.getElementById('admin-messenger-modal').classList.remove('hidden');
+
+            renderAdminChatMessages();
+        }
+
+        function closeAdminMessengerModal() {
+            document.getElementById('admin-messenger-modal').classList.add('hidden');
+            state.currentActiveChatOrder = null;
+            renderAdminOrders(); // Refresh table so last message preview gets updated
+        }
+
+        // RENDER MESSAGES IN ADMIN SIDE MODAL
+        function renderAdminChatMessages() {
+            const order = state.currentActiveChatOrder;
+            if (!order) return;
+
+            const chatMessagesContainer = document.getElementById('admin-chat-box-messages');
+            chatMessagesContainer.innerHTML = '';
+
+            if (!order.messages) {
+                order.messages = [];
+            }
+
+            order.messages.forEach(msg => {
+                if (msg.sender === 'system') {
+                    chatMessagesContainer.innerHTML += `
+                        <div class="text-center">
+                            <span class="bg-slate-200 text-slate-500 text-[9px] px-2 py-0.5 rounded-md font-mono">${msg.text}</span>
+                        </div>
+                    `;
+                } else if (msg.sender === 'admin') {
+                    chatMessagesContainer.innerHTML += `
+                        <div class="flex justify-end">
+                            <div class="bg-brand-500 text-white px-3.5 py-2 rounded-2xl rounded-tr-none text-xs max-w-[85%] shadow-sm">
+                                <p class="leading-relaxed">${msg.text}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Buyer message
+                    chatMessagesContainer.innerHTML += `
+                        <div class="flex justify-start">
+                            <div class="bg-white text-slate-800 px-3.5 py-2 rounded-2xl rounded-tl-none text-xs max-w-[85%] shadow-sm border border-slate-200">
+                                <span class="block text-[9px] text-indigo-600 font-bold mb-0.5 uppercase">${order.buyerName} (${order.buyerRole})</span>
+                                <p class="leading-relaxed">${msg.text}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            // Auto-scroll chat box to bottom
+            chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+            lucide.createIcons();
+        }
+
+        // --- SENDER: ADMIN MESSAGE ---
+        function sendAdminMessage(event) {
+            event.preventDefault();
+            const order = state.currentActiveChatOrder;
+            if (!order) return;
+
+            const inputEl = document.getElementById('admin-chat-input');
+            const messageText = inputEl.value.trim();
+            if (!messageText) return;
+
+            if (!order.messages) order.messages = [];
+            order.messages.push({
+                sender: 'admin',
+                text: messageText,
+                timestamp: Date.now()
+            });
+
+            saveOrdersToLocalStorage();
+            inputEl.value = '';
+            renderAdminChatMessages();
+            showToast("Balasan dikirim!", "success");
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            order.status = newStatus;
+            saveOrdersToLocalStorage();
+            renderAdminOrders();
+            updateStatistics();
+            showToast("Pesanan ID " + orderId + " telah diperbarui menjadi \"" + newStatus + "\"!");
+        }
+
+        function deleteOrder(orderId) {
+            if (confirm(`Apakah Anda yakin ingin menghapus catatan pesanan ID ${orderId}?`)) {
+                state.orders = state.orders.filter(o => o.id !== orderId);
+                saveOrdersToLocalStorage();
+                renderAdminOrders();
+                updateStatistics();
+                showToast(`Pesanan ${orderId} telah dihapus.`, "info");
+            }
+        }
+
+        function clearAllOrders() {
+            if (state.orders.length === 0) return;
+            if (confirm("Apakah Anda yakin ingin menghapus SEMUA catatan pesanan yang masuk? Tindakan ini tidak dapat dibatalkan.")) {
+                state.orders = [];
+                saveOrdersToLocalStorage();
+                renderAdminOrders();
+                updateStatistics();
+                showToast("Semua pesanan telah dihapus.", "info");
+            }
+        }
+
+        function resetToDefaultData() {
+            if (confirm("Anda akan mengembalikan produk dan logo ke setelan awal pabrikan. Lanjutkan?")) {
+                localStorage.removeItem('edukarya_products');
+                localStorage.removeItem('edukarya_orders');
+                localStorage.removeItem('edukarya_logo');
+                localStorage.removeItem('edukarya_admin_password');
+                loadStateFromLocalStorage();
+                initializeUI();
+                showToast("Aplikasi berhasil di-reset ke data bawaan sekolah.");
+            }
+        }
+
+        // --- HELPER UTILITIES ---
+        function formatPrice(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+    </script>
+</body>
+</html>
